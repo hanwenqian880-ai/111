@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红旗渠文旅</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#1a1a1e;
+  display:flex;justify-content:center;align-items:flex-start;
+  min-height:100vh;padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+ul{list-style:none}
+a{text-decoration:none;color:inherit}
+button{border:none;background:none;cursor:pointer;font-family:inherit}
+img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Phone */
+.phone{
+  width:375px;height:812px;background:#f5f5f5;
+  border-radius:36px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 3px #222,0 0 0 5px #1a1a1e,0 30px 80px rgba(0,0,0,.5);
+}
+.phone-inner{display:flex;flex-direction:column;height:100%}
+
+/* Status bar */
+.sbar{
+  height:44px;background:#b71c1c;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;color:#fff;
+  font-size:12px;font-weight:500;flex-shrink:0;z-index:10;
+}
+.sbar-r{display:flex;align-items:center;gap:5px}
+
+/* Scroll */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.main::-webkit-scrollbar{display:none}
+
+/* Tabs */
+.tabs{
+  height:56px;background:#fff;border-top:.5px solid #e0e0e0;
+  display:flex;flex-shrink:0;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;color:#aaa;font-size:10px;
+  transition:color .2s;
+}
+.tab.on{color:#b71c1c}
+.tab svg{width:22px;height:22px;fill:currentColor}
+
+/* Screen */
+.scr{display:none;min-height:100%}
+.scr.on{display:block}
+
+/* Overlay */
+.overlay{
+  position:absolute;inset:0;background:#f5f5f5;z-index:200;
+  display:none;flex-direction:column;
+}
+.overlay.on{display:flex}
+.ov-head{
+  height:44px;display:flex;align-items:center;padding:0 12px;
+  background:#b71c1c;color:#fff;flex-shrink:0;
+}
+.ov-head .back{font-size:18px;padding:4px 8px;margin-right:2px;cursor:pointer}
+.ov-head .ov-title{font-size:16px;font-weight:600;flex:1}
+.ov-head .ov-act{font-size:13px;opacity:.8;cursor:pointer}
+.ov-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov-body::-webkit-scrollbar{display:none}
+
+/* ===== HOME - Hero ===== */
+.h-hero{
+  position:relative;height:300px;overflow:hidden;background:#000;
+}
+.h-hero-img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:brightness(.5) saturate(1.15);
+  animation:heroBreath 8s ease-in-out infinite;
+}
+@keyframes heroBreath{
+  0%,100%{transform:scale(1);filter:brightness(.5) saturate(1.15)}
+  50%{transform:scale(1.04);filter:brightness(.55) saturate(1.2)}
+}
+
+/* Canvas particles over hero */
+.h-hero-canvas{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+}
+
+/* Gradient overlays */
+.h-hero-overlay{
+  position:absolute;inset:0;z-index:2;
+  background:linear-gradient(180deg,
+    rgba(183,28,28,.25) 0%,
+    rgba(0,0,0,.05) 35%,
+    rgba(0,0,0,.6) 100%);
+}
+
+/* Water wave at hero bottom */
+.h-wave{
+  position:absolute;bottom:-2px;left:0;width:200%;height:40px;z-index:3;
+  opacity:.55;pointer-events:none;
+}
+.h-wave svg{width:100%;height:100%}
+.h-wave .wave-path{
+  animation:waveDrift 4s cubic-bezier(.45,.05,.35,.95) infinite;
+}
+.h-wave .wave-path:nth-child(2){
+  animation-delay:-2s;animation-duration:5s;opacity:.5;
+}
+@keyframes waveDrift{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+
+/* Hero text */
+.h-hero-content{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:20px 18px 22px;color:#fff;z-index:4;
+}
+.h-hero-content h2{
+  font-size:30px;font-weight:900;letter-spacing:4px;
+  text-shadow:0 2px 16px rgba(0,0,0,.6);
+  margin-bottom:4px;
+  animation:titleIn .8s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes titleIn{
+  0%{opacity:0;transform:translateY(16px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.h-hero-content .sub{
+  font-size:13px;opacity:.88;margin-bottom:12px;
+  text-shadow:0 1px 6px rgba(0,0,0,.5);
+  animation:titleIn .8s .15s cubic-bezier(.22,.61,.36,1) both;
+}
+.h-hero-tags{
+  display:flex;gap:6px;flex-wrap:wrap;
+  animation:titleIn .8s .3s cubic-bezier(.22,.61,.36,1) both;
+}
+.h-hero-tag{
+  font-size:10px;background:rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);padding:4px 10px;border-radius:10px;
+  display:flex;align-items:center;gap:4px;
+}
+.h-hero-tag.vr{
+  background:rgba(183,28,28,.6);cursor:pointer;
+  transition:background .2s;
+}
+.h-hero-tag.vr:hover{background:rgba(183,28,28,.85)}
+
+/* Flowing canal line */
+.h-hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:3px;z-index:5;
+  background:linear-gradient(90deg,
+    transparent,#5ba4c7,#8ec8e6,#5ba4c7,transparent);
+  background-size:200% 100%;
+  animation:waterFlow 3s linear infinite;
+}
+@keyframes waterFlow{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+
+/* Notice */
+.h-notice{
+  margin:12px 14px 8px;background:#fff;border-radius:8px;
+  padding:9px 12px;font-size:11px;color:#777;
+  display:flex;align-items:center;gap:6px;border:1px solid #eee;
+}
+.h-notice .dot{width:6px;height:6px;background:#b71c1c;border-radius:50%;flex-shrink:0}
+.h-notice span{color:#b71c1c;font-weight:600}
+
+/* Quick grid */
+.h-quick{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  padding:10px 14px 8px;background:#fff;margin:0 14px 12px;
+  border-radius:10px;border:1px solid #eee;
+}
+.qi{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:10px 4px 4px;cursor:pointer;transition:transform .15s;
+}
+.qi:active{transform:scale(.94)}
+.qi-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#fff;
+}
+.qi span{font-size:10px;color:#555}
+.ic-ar{background:#c0392b}.ic-game{background:#c8842a}.ic-shop{background:#3d7a5c}
+.ic-guide{background:#3b6ea5}.ic-checkin{background:#b84d78}
+.ic-route{background:#6859a3}.ic-wish{background:#c06d2a}.ic-study{background:#2f7d8a}
+
+/* Section */
+.sec-hd{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 14px 8px;
+}
+.sec-hd h3{font-size:15px;font-weight:700;color:#222}
+.sec-hd a{font-size:11px;color:#aaa;cursor:pointer}
+
+/* Attraction row */
+.attr-row{
+  display:flex;gap:10px;padding:0 14px 14px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.attr-row::-webkit-scrollbar{display:none}
+.attr-card{
+  min-width:175px;background:#fff;border-radius:8px;
+  overflow:hidden;border:1px solid #eee;flex-shrink:0;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+}
+.attr-card:active{transform:scale(.97);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.attr-thumb{height:105px;position:relative;overflow:hidden}
+.attr-thumb img{transition:transform .4s}
+.attr-card:active .attr-thumb img{transform:scale(1.05)}
+.attr-thumb .ar-badge{
+  position:absolute;top:6px;left:6px;font-size:9px;
+  background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:3px;
+}
+.attr-body{padding:10px 10px 12px}
+.attr-body h4{font-size:13px;font-weight:600;margin-bottom:3px;color:#222}
+.attr-body p{font-size:10px;color:#999;line-height:1.4}
+.attr-tags{display:flex;gap:4px;margin-top:6px}
+.attr-tags em{
+  font-style:normal;font-size:9px;padding:2px 6px;border-radius:3px;
+  background:#fdf1f1;color:#b71c1c;
+}
+
+/* Activity list */
+.act-list{padding:0 14px 14px}
+.act-item{
+  background:#fff;border-radius:8px;padding:12px;display:flex;
+  align-items:center;gap:10px;margin-bottom:8px;border:1px solid #eee;
+  cursor:pointer;transition:transform .15s;
+}
+.act-item:active{transform:scale(.98)}
+.act-ico{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;flex-shrink:0;
+}
+.act-info{flex:1}
+.act-info h4{font-size:13px;font-weight:600;color:#222;margin-bottom:2px}
+.act-info p{font-size:10px;color:#999}
+.act-btn{
+  font-size:11px;padding:5px 14px;border-radius:14px;
+  color:#fff;font-weight:500;
+}
+
+/* Study banner */
+.study-ban{
+  margin:0 14px 18px;background:#1a5c6e;border-radius:10px;
+  padding:14px;color:#fff;display:flex;align-items:center;
+  gap:12px;cursor:pointer;transition:transform .15s;
+}
+.study-ban:active{transform:scale(.98)}
+.study-ban .sb-ico{
+  font-size:28px;font-weight:700;background:rgba(255,255,255,.12);
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.study-ban h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.study-ban p{font-size:11px;opacity:.85}
+.study-ban .sb-go{
+  margin-left:auto;background:rgba(255,255,255,.18);
+  padding:5px 14px;border-radius:12px;font-size:11px;color:#fff;flex-shrink:0;
+}
+
+/* ===== GUIDE ===== */
+.g-map{
+  margin:10px 14px;height:200px;border-radius:10px;
+  position:relative;overflow:hidden;border:1px solid #d4ddd0;
+  background:#e8f0e4;
+}
+.g-map img{filter:brightness(.92) saturate(1.2)}
+.g-map .spot-dot{
+  position:absolute;width:24px;height:24px;background:#b71c1c;
+  border-radius:50%;border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:10px;font-weight:700;cursor:pointer;z-index:2;
+  transition:transform .15s;
+}
+.g-map .spot-dot:active{transform:scale(1.2)}
+.g-map .spot-dot.pulse::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid #b71c1c;animation:pls 2s infinite;
+}
+@keyframes pls{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.g-map .map-label{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  font-size:10px;color:#5a7a5a;
+  background:rgba(255,255,255,.85);padding:2px 8px;border-radius:4px;z-index:2;
+}
+
+.g-tabs{display:flex;gap:6px;padding:8px 14px 6px}
+.g-tab{
+  padding:5px 12px;border-radius:14px;font-size:11px;
+  background:#fff;color:#888;border:1px solid #eee;cursor:pointer;
+  transition:all .15s;
+}
+.g-tab.on{background:#b71c1c;color:#fff;border-color:#b71c1c}
+
+.spot-list{padding:0 14px 16px}
+.sp-item{
+  background:#fff;border-radius:8px;padding:12px;display:flex;
+  gap:10px;margin-bottom:8px;border:1px solid #eee;
+  cursor:pointer;transition:transform .15s;
+}
+.sp-item:active{transform:scale(.98)}
+.sp-num{
+  width:28px;height:28px;background:#b71c1c;border-radius:6px;
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;
+}
+.sp-body{flex:1}
+.sp-body h4{font-size:13px;font-weight:600;color:#222;margin-bottom:2px}
+.sp-body p{font-size:10px;color:#999;line-height:1.4}
+.sp-body .sp-dist{font-size:10px;color:#b71c1c;margin-top:3px}
+.sp-tag{
+  align-self:center;font-size:10px;padding:3px 8px;
+  border-radius:10px;background:#fdf1f1;color:#b71c1c;flex-shrink:0;
+}
+
+/* ===== INTERACT ===== */
+.i-hero{
+  margin:10px 14px;border-radius:10px;height:130px;
+  overflow:hidden;position:relative;cursor:pointer;
+}
+.i-hero img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.42) saturate(1.1);
+}
+.i-hero-content{
+  position:absolute;inset:0;display:flex;
+  flex-direction:column;justify-content:center;padding:18px;color:#fff;z-index:2;
+}
+.i-hero-content h2{font-size:20px;font-weight:800;margin-bottom:3px}
+.i-hero-content p{font-size:12px;opacity:.9;margin-bottom:10px}
+.i-hero-content .i-btn{
+  background:#fff;color:#a05b12;padding:7px 18px;
+  border-radius:16px;font-size:12px;font-weight:600;width:fit-content;
+}
+
+.gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
+.gm-card{
+  background:#fff;border-radius:8px;padding:14px 10px;text-align:center;
+  border:1px solid #eee;cursor:pointer;transition:transform .15s;
+}
+.gm-card:active{transform:scale(.96)}
+.gm-card .gm-ico{
+  font-size:24px;margin-bottom:6px;display:block;font-weight:700;
+}
+.gm-card h4{font-size:13px;font-weight:600;color:#222;margin-bottom:3px}
+.gm-card p{font-size:10px;color:#999;line-height:1.3}
+.gm-card .gm-cnt{font-size:9px;color:#b71c1c;margin-top:4px}
+
+/* Stamps */
+.stamp-box{
+  margin:0 14px 14px;background:#fff;border-radius:10px;
+  padding:14px;border:1px solid #eee;cursor:pointer;
+}
+.stamp-box .sb-hd{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+}
+.stamp-box .sb-hd h4{font-size:14px;font-weight:600}
+.stamp-box .sb-hd em{font-style:normal;font-size:12px;color:#b71c1c}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.st{
+  aspect-ratio:1;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;overflow:hidden;position:relative;
+}
+.st.got{border:1.5px solid #e8b4b8;background:#fff}
+.st.got img{width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+.st.got .st-lb{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(183,28,28,.85);color:#fff;font-size:7px;
+  text-align:center;padding:1px 0;
+}
+.st.no{background:#f8f8f8;border:1.5px dashed #ddd}
+.st .st-ico{font-size:14px;color:#ccc}
+.st .st-lb{font-size:7px;color:#bbb}
+
+/* Wish wall */
+.wish-box{
+  margin:0 14px 14px;background:#fff;border-radius:10px;
+  padding:14px;border:1px solid #eee;
+}
+.wish-box h4{font-size:14px;font-weight:600;margin-bottom:8px}
+.wi{
+  display:flex;align-items:center;gap:8px;padding:8px;
+  background:#fefbf6;border-radius:6px;margin-bottom:6px;
+}
+.wi-av{
+  width:24px;height:24px;border-radius:50%;background:#b71c1c;
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:10px;flex-shrink:0;
+}
+.wi p{flex:1;font-size:11px;color:#555}
+.wi em{font-style:normal;font-size:10px;color:#bbb}
+.wish-add{
+  width:100%;padding:8px;border:1px dashed #ccc;border-radius:6px;
+  color:#aaa;font-size:11px;margin-top:4px;cursor:pointer;transition:all .15s;
+}
+.wish-add:active{border-color:#b71c1c;color:#b71c1c}
+
+/* Certificate */
+.cert{
+  margin:0 14px 18px;background:#fff;border-radius:10px;
+  padding:16px;text-align:center;border:1px solid #eee;
+}
+.cert-frame{
+  border:2px solid #b71c1c;border-radius:6px;padding:18px 12px;
+  position:relative;
+  background:linear-gradient(135deg,#fefbf6 0%,#fff8ee 100%);
+}
+.cert-frame::before{
+  content:'';position:absolute;inset:3px;
+  border:1px solid rgba(183,28,28,.15);border-radius:3px;
+}
+.cert-frame h4{font-size:15px;font-weight:800;color:#b71c1c;margin-bottom:6px}
+.cert-frame p{font-size:11px;color:#777;line-height:2}
+.cert-frame .c-stamp{font-size:28px;margin-top:4px;color:#b71c1c;font-weight:700}
+
+/* ===== SHOP ===== */
+.sh-top{padding:10px 14px;display:flex;gap:8px}
+.sh-sch{
+  flex:1;background:#fff;border-radius:8px;padding:8px 12px;
+  font-size:12px;color:#bbb;display:flex;align-items:center;
+  gap:6px;border:1px solid #eee;
+}
+.sh-cart{
+  width:36px;height:36px;background:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #eee;position:relative;font-size:16px;color:#666;cursor:pointer;
+}
+.sh-cart .cb{
+  position:absolute;top:-2px;right:-2px;min-width:14px;height:14px;
+  background:#b71c1c;border-radius:7px;color:#fff;font-size:8px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+}
+.sh-cats{
+  display:flex;gap:5px;padding:0 14px 10px;overflow-x:auto;
+}
+.sh-cats::-webkit-scrollbar{display:none}
+.sh-cat{
+  padding:5px 12px;border-radius:14px;font-size:11px;
+  background:#fff;color:#888;border:1px solid #eee;
+  white-space:nowrap;cursor:pointer;transition:all .15s;
+}
+.sh-cat.on{background:#b71c1c;color:#fff;border-color:#b71c1c}
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 16px}
+.pd-card{
+  background:#fff;border-radius:8px;overflow:hidden;
+  border:1px solid #eee;cursor:pointer;transition:transform .15s;
+}
+.pd-card:active{transform:scale(.97)}
+.pd-thumb{height:120px;position:relative;overflow:hidden}
+.pd-thumb img{transition:transform .4s}
+.pd-card:active .pd-thumb img{transform:scale(1.04)}
+.pd-thumb .hot{
+  position:absolute;top:6px;left:6px;font-size:9px;
+  background:#b71c1c;color:#fff;padding:1px 6px;border-radius:3px;
+}
+.pd-body{padding:8px 10px 10px}
+.pd-body h4{font-size:12px;font-weight:600;color:#222;margin-bottom:3px}
+.pd-body .price{font-size:15px;color:#b71c1c;font-weight:700}
+.pd-body .price small{font-size:10px}
+.pd-body .sales{font-size:9px;color:#bbb;margin-top:1px}
+
+/* ===== PROFILE ===== */
+.pf-head{
+  background:#b71c1c;padding:20px 16px 28px;color:#fff;position:relative;
+}
+.pf-head::after{
+  content:'';position:absolute;bottom:-1px;left:0;right:0;
+  height:16px;background:#f5f5f5;border-radius:14px 14px 0 0;
+}
+.pf-user{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.pf-avatar{
+  width:50px;height:50px;border-radius:50%;
+  background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;
+}
+.pf-name{font-size:17px;font-weight:700}
+.pf-id{font-size:11px;opacity:.7;margin-top:1px}
+.pf-stats{
+  display:flex;justify-content:space-around;
+  background:rgba(255,255,255,.1);border-radius:8px;padding:10px 0;
+}
+.pf-stat{text-align:center}
+.pf-stat b{display:block;font-size:17px}
+.pf-stat span{font-size:10px;opacity:.8}
+.pf-menu{padding:0 14px;margin-top:4px}
+.mg{background:#fff;border-radius:10px;margin-bottom:10px;overflow:hidden;border:1px solid #eee}
+.mi{
+  display:flex;align-items:center;padding:13px 14px;
+  border-bottom:.5px solid #f5f5f5;cursor:pointer;transition:background .1s;
+}
+.mi:last-child{border-bottom:none}
+.mi:active{background:#fafafa}
+.mi-ico{
+  width:30px;height:30px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;margin-right:10px;flex-shrink:0;
+}
+.mi span{flex:1;font-size:13px;color:#333}
+.mi .arr{color:#d0d0d0;font-size:12px}
+.mi-r{background:#fdf1f1;color:#b71c1c}.mi-o{background:#fff7ed;color:#d97706}
+.mi-g{background:#f0fdf4;color:#16a34a}.mi-b{background:#eff6ff;color:#2563eb}
+.mi-p{background:#faf5ff;color:#7c3aed}.mi-y{background:#fefce8;color:#ca8a04}
+
+/* ===== OVERLAY: AR ===== */
+.ar-view{height:320px;position:relative;overflow:hidden;background:#4a5a4a}
+.ar-view img{width:100%;height:100%;object-fit:cover;filter:brightness(.65)}
+.ar-scan-overlay{
+  position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;
+}
+.ar-frame{
+  width:180px;height:130px;border:2px dashed rgba(255,255,255,.45);
+  border-radius:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  color:#fff;font-size:13px;background:rgba(0,0,0,.12);
+}
+.ar-frame .scan-ico{font-size:24px;animation:scanP 2s infinite}
+@keyframes scanP{0%,100%{opacity:1}50%{opacity:.3}}
+.ar-frame small{font-size:10px;opacity:.6}
+.ar-bar{
+  position:absolute;bottom:14px;left:14px;right:14px;
+  display:flex;justify-content:center;gap:10px;z-index:2;
+}
+.ar-btn{
+  padding:7px 14px;background:rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);border-radius:16px;
+  color:#fff;font-size:11px;cursor:pointer;
+}
+.ar-info{padding:14px}
+.ar-info h3{font-size:18px;font-weight:700;color:#222;margin-bottom:3px}
+.ar-info .ar-sub{font-size:12px;color:#999;margin-bottom:10px}
+.ar-scenes{display:flex;gap:8px;margin-bottom:14px}
+.ar-sc{
+  flex:1;background:#fff;border-radius:8px;padding:8px;
+  text-align:center;border:1.5px solid #eee;cursor:pointer;overflow:hidden;
+  transition:border-color .15s;
+}
+.ar-sc.on{border-color:#b71c1c}
+.ar-sc .sc-thumb{width:100%;height:40px;border-radius:4px;overflow:hidden;margin-bottom:4px}
+.ar-sc .sc-thumb img{width:100%;height:100%;object-fit:cover}
+.ar-sc .sc-nm{font-size:10px;font-weight:600;color:#333}
+.ar-desc{
+  background:#fff;border-radius:8px;padding:12px;
+  font-size:12px;line-height:1.9;color:#555;border:1px solid #eee;
+}
+.ar-desc em{color:#b71c1c;font-style:normal;font-weight:600}
+.ar-play{
+  display:flex;align-items:center;gap:6px;margin-top:10px;
+  padding:10px;background:#fdf1f1;border-radius:8px;
+  font-size:12px;color:#b71c1c;cursor:pointer;
+}
+.ar-play .play-ico{
+  width:28px;height:28px;background:#b71c1c;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:10px;flex-shrink:0;
+}
+.ar-play .lang-tags{margin-left:auto;display:flex;gap:4px}
+.ar-play .lang-tag{
+  font-size:9px;padding:2px 6px;border-radius:3px;
+  border:1px solid rgba(183,28,28,.5);color:#b71c1c;
+}
+
+/* VR Panorama Overlay */
+.vr-frame{
+  margin:10px 14px;border-radius:10px;overflow:hidden;
+  height:240px;position:relative;border:1px solid #ddd;
+}
+.vr-frame iframe{width:100%;height:100%;border:none}
+.vr-frame .vr-label{
+  position:absolute;top:8px;left:8px;
+  background:rgba(0,0,0,.6);color:#fff;font-size:10px;
+  padding:3px 8px;border-radius:4px;z-index:2;pointer-events:none;
+}
+
+/* ===== OVERLAY: Game ===== */
+.gm-hero{height:160px;position:relative;overflow:hidden}
+.gm-hero img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.42) saturate(1.1);
+}
+.gm-hero-content{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:#fff;z-index:2;
+}
+.gm-hero-content .gh-ico{font-size:36px;font-weight:800;margin-bottom:4px}
+.gm-hero-content h2{font-size:20px;font-weight:800}
+.gm-hero-content p{font-size:12px;opacity:.85;margin-top:2px}
+.role-pick{padding:14px}
+.role-pick h3{font-size:15px;font-weight:700;text-align:center;margin-bottom:12px;color:#222}
+.role-cd{
+  background:#fff;border-radius:8px;padding:12px;
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;
+  border:1.5px solid #eee;cursor:pointer;transition:all .15s;
+}
+.role-cd.on{border-color:#b71c1c;background:#fefcfc}
+.role-cd .r-ico{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;flex-shrink:0;
+}
+.role-cd .r-info{flex:1}
+.role-cd .r-info h4{font-size:14px;font-weight:600;color:#222;margin-bottom:1px}
+.role-cd .r-info p{font-size:10px;color:#999}
+.role-cd .r-chk{color:#b71c1c;font-size:16px;visibility:hidden}
+.role-cd.on .r-chk{visibility:visible}
+.start-btn{
+  display:block;width:calc(100% - 28px);margin:16px auto;
+  padding:13px;background:#b71c1c;color:#fff;border-radius:22px;
+  font-size:15px;font-weight:700;letter-spacing:1px;
+  cursor:pointer;text-align:center;
+}
+
+/* ===== OVERLAY: Product ===== */
+.pd-gallery{height:260px;position:relative;overflow:hidden}
+.pd-gallery img{width:100%;height:100%;object-fit:cover}
+.pd-dots{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  display:flex;gap:5px;z-index:2;
+}
+.pd-dot{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.5)}
+.pd-dot.on{background:#fff;width:14px}
+.pd-info{background:#fff;padding:14px;margin-bottom:8px}
+.pd-price{font-size:22px;color:#b71c1c;font-weight:800;margin-bottom:4px}
+.pd-price small{font-size:12px}
+.pd-orig{
+  font-size:12px;color:#bbb;text-decoration:line-through;
+  margin-left:6px;font-weight:400;
+}
+.pd-nm{font-size:15px;font-weight:600;color:#222;margin-bottom:4px}
+.pd-desc{font-size:11px;color:#999;line-height:1.5}
+.pd-tags{display:flex;gap:4px;margin-top:6px}
+.pd-tag{
+  font-size:9px;padding:2px 6px;border-radius:3px;
+  border:1px solid #b71c1c;color:#b71c1c;
+}
+.pd-spec{background:#fff;padding:14px;margin-bottom:8px}
+.pd-spec h4{font-size:13px;font-weight:600;margin-bottom:8px;color:#333}
+.pd-opts{display:flex;gap:6px;flex-wrap:wrap}
+.pd-opt{
+  padding:6px 12px;border-radius:6px;font-size:11px;
+  border:1px solid #eee;cursor:pointer;color:#555;transition:all .15s;
+}
+.pd-opt.on{border-color:#b71c1c;color:#b71c1c;background:#fdf1f1}
+.pd-foot{
+  background:#fff;padding:10px 14px;display:flex;gap:8px;
+  border-top:.5px solid #eee;position:sticky;bottom:0;
+}
+.pd-foot .crt{
+  flex:1;padding:11px;border-radius:20px;border:1px solid #b71c1c;
+  color:#b71c1c;font-size:13px;font-weight:600;text-align:center;cursor:pointer;
+}
+.pd-foot .buy{
+  flex:1;padding:11px;border-radius:20px;background:#b71c1c;
+  color:#fff;font-size:13px;font-weight:600;text-align:center;cursor:pointer;
+}
+
+/* ===== OVERLAY: Checkin ===== */
+.ck-detail{padding:14px}
+.ck-card{
+  background:#fff;border-radius:10px;overflow:hidden;
+  margin-bottom:10px;border:1px solid #eee;
+}
+.ck-img{height:130px;position:relative;overflow:hidden}
+.ck-img .ck-badge{
+  position:absolute;top:8px;right:8px;font-size:10px;
+  background:rgba(0,0,0,.5);color:#fff;padding:2px 8px;border-radius:4px;
+}
+.ck-img .ck-badge.done{background:rgba(22,163,74,.85)}
+.ck-body{padding:12px}
+.ck-body h4{font-size:15px;font-weight:700;margin-bottom:4px;color:#222}
+.ck-body p{font-size:12px;color:#777;line-height:1.6}
+.ck-btn{
+  display:block;width:100%;padding:12px;background:#b71c1c;color:#fff;
+  border-radius:20px;font-size:14px;font-weight:600;text-align:center;
+  margin-top:8px;cursor:pointer;
+}
+
+/* ===== OVERLAY: Wish ===== */
+.wish-form{padding:14px}
+.wish-ta{
+  width:100%;height:100px;border:1px solid #e0e0e0;
+  border-radius:8px;padding:10px;font-size:13px;
+  resize:none;font-family:inherit;margin-bottom:10px;
+}
+.wish-ta:focus{outline:none;border-color:#b71c1c}
+.wish-submit{
+  width:100%;padding:12px;background:#b71c1c;color:#fff;
+  border-radius:20px;font-size:14px;font-weight:600;text-align:center;cursor:pointer;
+}
+.wish-list-ov{padding:0 14px 14px}
+.wi-ov{background:#fff;border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid #eee}
+.wi-ov .wi-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.wi-ov .wi-av{
+  width:24px;height:24px;border-radius:50%;background:#b71c1c;
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;
+}
+.wi-ov .wi-nm{font-size:12px;font-weight:600;color:#333}
+.wi-ov .wi-tm{font-size:10px;color:#bbb;margin-left:auto}
+.wi-ov p{font-size:12px;color:#555;line-height:1.5}
+.wi-ov .wi-acts{display:flex;gap:16px;margin-top:8px;font-size:11px;color:#aaa}
+.wi-ov .wi-acts span{cursor:pointer}
+.wi-ov .wi-acts .liked{color:#b71c1c}
+
+/* ===== OVERLAY: Study ===== */
+.stu-hero{padding:20px 14px;background:#1a5c6e;color:#fff}
+.stu-hero h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.stu-hero p{font-size:12px;opacity:.85}
+.stu-tasks{padding:14px}
+.stu-task{
+  background:#fff;border-radius:8px;padding:12px;
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;
+  border:1px solid #eee;cursor:pointer;transition:transform .15s;
+}
+.stu-task:active{transform:scale(.98)}
+.stu-task .t-ico{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;flex-shrink:0;
+}
+.stu-task .t-info{flex:1}
+.stu-task .t-info h4{font-size:13px;font-weight:600;color:#222;margin-bottom:1px}
+.stu-task .t-info p{font-size:10px;color:#999}
+.stu-task .t-status{
+  font-size:10px;padding:3px 8px;border-radius:10px;flex-shrink:0;
+}
+.t-done{background:#f0fdf4;color:#16a34a}
+.t-prog{background:#fff7ed;color:#d97706}
+.t-new{background:#eff6ff;color:#2563eb}
+
+/* ===== OVERLAY: Route ===== */
+.rt-head{padding:14px}
+.rt-head h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.rt-head p{font-size:11px;color:#999}
+.rt-list{padding:0 14px 14px}
+.rt-item{
+  background:#fff;border-radius:8px;padding:12px;margin-bottom:8px;
+  border:1px solid #eee;cursor:pointer;transition:transform .15s;
+}
+.rt-item:active{transform:scale(.98)}
+.rt-item h4{font-size:14px;font-weight:600;color:#222;margin-bottom:2px}
+.rt-item p{font-size:11px;color:#999;margin-bottom:6px}
+.rt-item .rt-tags{display:flex;gap:4px;flex-wrap:wrap}
+.rt-item .rt-tag{
+  font-size:9px;padding:2px 6px;border-radius:3px;background:#f5f5f5;color:#888;
+}
+.rt-item .rt-time{font-size:10px;color:#b71c1c;margin-top:4px}
+
+/* ===== OVERLAY: Order ===== */
+.ord-list{padding:14px}
+.ord-card{background:#fff;border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid #eee}
+.ord-hd{
+  padding:10px 12px;display:flex;justify-content:space-between;
+  font-size:11px;color:#999;border-bottom:.5px solid #f5f5f5;
+}
+.ord-hd b{color:#16a34a;font-weight:600}
+.ord-body{padding:12px;display:flex;gap:10px}
+.ord-thumb{width:60px;height:60px;border-radius:6px;overflow:hidden;flex-shrink:0}
+.ord-info{flex:1}
+.ord-info h4{font-size:13px;font-weight:600;color:#222;margin-bottom:2px}
+.ord-info p{font-size:10px;color:#999}
+.ord-info .ord-price{font-size:14px;color:#b71c1c;font-weight:700;margin-top:4px}
+
+/* ===== Scroll reveal ===== */
+.reveal{
+  opacity:0;transform:translateY(18px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== ELDER MODE ===== */
+body.elder .h-quick{grid-template-columns:repeat(2,1fr);gap:10px}
+body.elder .qi-icon{width:50px;height:50px;font-size:18px;border-radius:12px}
+body.elder .qi span{font-size:13px;font-weight:600}
+body.elder .tabs{height:64px}
+body.elder .tab{font-size:12px}
+body.elder .tab svg{width:26px;height:26px}
+body.elder .sec-hd h3{font-size:18px}
+body.elder .attr-body h4{font-size:15px}
+body.elder .act-info h4{font-size:15px}
+body.elder .sp-body h4{font-size:15px}
+body.elder .sp-body p{font-size:12px}
+body.elder .gm-card h4{font-size:15px}
+body.elder .pd-body h4{font-size:15px}
+body.elder .pd-body .price{font-size:18px}
+body.elder .mi span{font-size:15px}
+.elder-float{
+  position:absolute;top:50px;right:8px;z-index:300;
+  background:#333;color:#fff;border-radius:14px;
+  padding:4px 10px;font-size:9px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+<div class="phone-inner">
+
+<div class="sbar"><span>9:41</span><div class="sbar-r"><span>5G</span><span>&#9679;&#9679;&#9679;&#9679;</span></div></div>
+
+<div class="main" id="mainScroll">
+
+<!-- ===== HOME ===== -->
+<div class="scr on" id="s-home">
+
+  <!-- Hero -->
+  <div class="h-hero" id="heroBanner">
+    <img class="h-hero-img" src="8.png" alt="红旗渠全景">
+    <canvas class="h-hero-canvas" id="heroCanvas"></canvas>
+    <div class="h-hero-overlay"></div>
+    <div class="h-wave">
+      <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+        <path class="wave-path" d="M0,20 C100,8 200,32 300,20 C400,8 500,32 600,20 C700,8 800,32 900,20 C1000,8 1100,32 1200,20 L1200,40 L0,40 Z" fill="rgba(245,245,245,0.9)"/>
+        <path class="wave-path" d="M0,24 C100,14 200,30 300,22 C400,14 500,30 600,22 C700,14 800,30 900,22 C1000,14 1100,30 1200,22 L1200,40 L0,40 Z" fill="rgba(245,245,245,0.6)"/>
+      </svg>
+    </div>
+    <div class="h-hero-content">
+      <h2>红旗渠</h2>
+      <p class="sub">人工天河 · 太行丰碑 · 水润林州</p>
+      <div class="h-hero-tags">
+        <span class="h-hero-tag">晴 22°C 适合游览</span>
+        <span class="h-hero-tag vr" onclick="openVR()">全景VR</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notice -->
+  <div class="h-notice reveal">
+    <span class="dot"></span>纪念馆暑期延时开放至18:00，参观请提前预约
+  </div>
+
+  <!-- Quick grid -->
+  <div class="h-quick reveal">
+    <div class="qi" onclick="openOv('ar')"><div class="qi-icon ic-ar">AR</div><span>AR导览</span></div>
+    <div class="qi" onclick="openOv('game')"><div class="qi-icon ic-game">修</div><span>修渠人</span></div>
+    <div class="qi" onclick="tab(3)"><div class="qi-icon ic-shop">购</div><span>文创商城</span></div>
+    <div class="qi" onclick="tab(1)"><div class="qi-icon ic-guide">导</div><span>智能导览</span></div>
+    <div class="qi" onclick="openOv('checkin')"><div class="qi-icon ic-checkin">章</div><span>打卡集章</span></div>
+    <div class="qi" onclick="openOv('route')"><div class="qi-icon ic-route">线</div><span>路线推荐</span></div>
+    <div class="qi" onclick="openOv('wish')"><div class="qi-icon ic-wish">愿</div><span>心愿墙</span></div>
+    <div class="qi" onclick="openOv('study')"><div class="qi-icon ic-study">学</div><span>研学任务</span></div>
+  </div>
+
+  <!-- Hot spots -->
+  <div class="sec-hd reveal"><h3>热门景点</h3><a onclick="tab(1)">全部 ›</a></div>
+  <div class="attr-row reveal">
+    <div class="attr-card" onclick="openSpotAR(1)">
+      <div class="attr-thumb"><img src="1.png" alt="青年洞"><span class="ar-badge">AR</span></div>
+      <div class="attr-body"><h4>青年洞</h4><p>咽喉工程，300名青年凿通</p><div class="attr-tags"><em>语音讲解</em><em>AR体验</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openSpotAR(2)">
+      <div class="attr-thumb"><img src="2.png" alt="分水闸"><span class="ar-badge">HOT</span></div>
+      <div class="attr-body"><h4>分水闸</h4><p>总干渠分水枢纽</p><div class="attr-tags"><em>语音讲解</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openSpotAR(3)">
+      <div class="attr-thumb"><img src="3.png" alt="络丝潭"></div>
+      <div class="attr-body"><h4>络丝潭</h4><p>太行山间碧潭</p><div class="attr-tags"><em>打卡点</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openSpotAR(4)">
+      <div class="attr-thumb"><img src="4.png" alt="虎口崖"></div>
+      <div class="attr-body"><h4>虎口崖</h4><p>悬崖绝壁险峻地貌</p><div class="attr-tags"><em>AR体验</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openSpotAR(5)">
+      <div class="attr-thumb"><img src="5.png" alt="神工铺"></div>
+      <div class="attr-body"><h4>神工铺</h4><p>修渠民工遗址</p><div class="attr-tags"><em>故事</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openSpotAR(6)">
+      <div class="attr-thumb"><img src="6.png" alt="红旗渠纪念馆"></div>
+      <div class="attr-body"><h4>纪念馆</h4><p>红旗渠精神殿堂</p><div class="attr-tags"><em>必去</em></div></div>
+    </div>
+    <div class="attr-card" onclick="openVR()">
+      <div class="attr-thumb"><img src="8.png" alt="渠首"><span class="ar-badge">VR全景</span></div>
+      <div class="attr-body"><h4>渠首</h4><p>浊漳河水引入渠的起点</p><div class="attr-tags"><em>720°全景</em></div></div>
+    </div>
+  </div>
+
+  <!-- Activities -->
+  <div class="sec-hd reveal"><h3>今日活动</h3><a>更多 ›</a></div>
+  <div class="act-list reveal">
+    <div class="act-item" onclick="openOv('game')">
+      <div class="act-ico" style="background:#a05b12">修</div>
+      <div class="act-info"><h4>"我是修渠人"互动体验</h4><p>穿越时空，体验太行山上的壮举</p></div>
+      <button class="act-btn" style="background:#a05b12">去体验</button>
+    </div>
+    <div class="act-item" onclick="openOv('checkin')">
+      <div class="act-ico" style="background:#b71c1c">章</div>
+      <div class="act-info"><h4>打卡集章挑战</h4><p>集齐10章兑换文创8折优惠券</p></div>
+      <button class="act-btn" style="background:#b71c1c">去打卡</button>
+    </div>
+    <div class="act-item" onclick="tab(3)">
+      <div class="act-ico" style="background:#3d7a5c">购</div>
+      <div class="act-info"><h4>文创新品上市</h4><p>水文化系列 · 首单立减10元</p></div>
+      <button class="act-btn" style="background:#3d7a5c">去看看</button>
+    </div>
+  </div>
+
+  <div class="study-ban reveal" onclick="openOv('study')">
+    <span class="sb-ico">学</span>
+    <div><h4>研学任务中心</h4><p>完成任务自动生成研学报告</p></div>
+    <span class="sb-go">进入</span>
+  </div>
+
+</div><!-- /home -->
+
+<!-- ===== GUIDE ===== -->
+<div class="scr" id="s-guide">
+  <div class="g-map">
+    <img src="1.png" alt="景区地图" style="filter:brightness(.9) saturate(1.2)">
+    <div class="spot-dot pulse" style="top:28%;left:22%">1</div>
+    <div class="spot-dot" style="top:45%;left:48%">2</div>
+    <div class="spot-dot" style="top:58%;left:33%">3</div>
+    <div class="spot-dot" style="top:35%;left:70%">4</div>
+    <div class="spot-dot" style="top:68%;left:58%">5</div>
+    <span class="map-label">红旗渠景区导览图</span>
+  </div>
+  <div class="g-tabs">
+    <div class="g-tab on" onclick="gTab(this)">全部景点</div>
+    <div class="g-tab" onclick="gTab(this)">AR可览</div>
+    <div class="g-tab" onclick="gTab(this)">打卡点</div>
+    <div class="g-tab" onclick="gTab(this)">服务设施</div>
+  </div>
+  <div class="spot-list">
+    <div class="sp-item" onclick="openSpotAR(1)"><div class="sp-num">1</div><div class="sp-body"><h4>青年洞</h4><p>红旗渠咽喉工程，300名青年历时1年5个月凿通616米隧洞</p><span class="sp-dist">距您约320m · 步行5分钟</span></div><span class="sp-tag">AR</span></div>
+    <div class="sp-item" onclick="openSpotAR(2)"><div class="sp-num">2</div><div class="sp-body"><h4>分水闸</h4><p>总干渠分水枢纽，三干渠从此分流</p><span class="sp-dist">距您约580m · 步行9分钟</span></div><span class="sp-tag">讲解</span></div>
+    <div class="sp-item" onclick="openSpotAR(3)"><div class="sp-num">3</div><div class="sp-body"><h4>络丝潭</h4><p>太行山间碧潭，渠水蜿蜒如丝络</p><span class="sp-dist">距您约750m · 步行12分钟</span></div><span class="sp-tag">打卡</span></div>
+    <div class="sp-item" onclick="openSpotAR(4)"><div class="sp-num">4</div><div class="sp-body"><h4>虎口崖</h4><p>悬崖绝壁上的修渠险段</p><span class="sp-dist">距您约1.1km · 步行18分钟</span></div><span class="sp-tag">AR</span></div>
+    <div class="sp-item" onclick="openSpotAR(5)"><div class="sp-num">5</div><div class="sp-body"><h4>神工铺</h4><p>修渠民工住宿与工坊遗址</p><span class="sp-dist">距您约1.3km · 步行20分钟</span></div><span class="sp-tag">故事</span></div>
+  </div>
+</div>
+
+<!-- ===== INTERACT ===== -->
+<div class="scr" id="s-interact">
+  <div class="i-hero" onclick="openOv('game')">
+    <img src="4.png" alt="修渠人">
+    <div class="i-hero-content">
+      <h2>我是修渠人</h2>
+      <p>穿越时空，体验太行山上的壮举</p>
+      <span class="i-btn">立即体验</span>
+    </div>
+  </div>
+  <div class="sec-hd"><h3>互动体验</h3></div>
+  <div class="gm-grid">
+    <div class="gm-card" onclick="openOv('game')"><span class="gm-ico" style="color:#b71c1c">石</span><h4>搬石筑渠</h4><p>化身石匠搬运巨石</p><span class="gm-cnt">2.3万人已体验</span></div>
+    <div class="gm-card" onclick="openOv('game')"><span class="gm-ico" style="color:#d97706">钎</span><h4>打钎凿岩</h4><p>悬崖上凿石开渠</p><span class="gm-cnt">1.8万人已体验</span></div>
+    <div class="gm-card" onclick="openOv('game')"><span class="gm-ico" style="color:#2563eb">运</span><h4>物资运输</h4><p>翻山越岭运送物资</p><span class="gm-cnt">1.5万人已体验</span></div>
+    <div class="gm-card" onclick="openOv('study')"><span class="gm-ico" style="color:#1a5c6e">答</span><h4>研学答题</h4><p>趣味知识问答</p><span class="gm-cnt">3.1万人参与</span></div>
+  </div>
+  <div class="stamp-box" onclick="openOv('checkin')">
+    <div class="sb-hd"><h4>打卡集章进度</h4><em>6/10</em></div>
+    <div class="stamps">
+      <div class="st got"><img src="1.png"><span class="st-lb">青年洞</span></div>
+      <div class="st got"><img src="2.png"><span class="st-lb">分水闸</span></div>
+      <div class="st got"><img src="3.png"><span class="st-lb">络丝潭</span></div>
+      <div class="st got"><img src="4.png"><span class="st-lb">虎口崖</span></div>
+      <div class="st got"><img src="5.png"><span class="st-lb">神工铺</span></div>
+      <div class="st got"><img src="6.png"><span class="st-lb">纪念馆</span></div>
+      <div class="st no"><span class="st-ico">?</span><span class="st-lb">天桥</span></div>
+      <div class="st no"><span class="st-ico">?</span><span class="st-lb">渡槽</span></div>
+      <div class="st no"><span class="st-ico">?</span><span class="st-lb">渠首</span></div>
+      <div class="st no"><span class="st-ico">?</span><span class="st-lb">展览馆</span></div>
+    </div>
+  </div>
+  <div class="wish-box">
+    <h4>红色心愿墙</h4>
+    <div class="wi"><div class="wi-av">张</div><p>红旗渠精神永远激励我前行</p><em>128赞</em></div>
+    <div class="wi"><div class="wi-av">李</div><p>带孩子来感受先辈的伟大</p><em>96赞</em></div>
+    <button class="wish-add" onclick="openOv('wish')">+ 写下我的心愿</button>
+  </div>
+  <div class="cert">
+    <div class="cert-frame">
+      <h4>修渠人证书</h4>
+      <p>兹证明<br><strong style="color:#b71c1c;font-size:13px">游客小明</strong><br>于2026年5月27日完成"我是修渠人"互动体验<br>获得<em>石匠勋章</em></p>
+      <div class="c-stamp">印</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHOP ===== -->
+<div class="scr" id="s-shop">
+  <div class="sh-top">
+    <div class="sh-sch">搜索文创</div>
+    <div class="sh-cart" onclick="openOv('order')">购<span class="cb">2</span></div>
+  </div>
+  <div class="sh-cats">
+    <div class="sh-cat on" onclick="shCat(this)">全部</div>
+    <div class="sh-cat" onclick="shCat(this)">水文化</div>
+    <div class="sh-cat" onclick="shCat(this)">修渠人</div>
+    <div class="sh-cat" onclick="shCat(this)">研学专属</div>
+    <div class="sh-cat" onclick="shCat(this)">生活好物</div>
+  </div>
+  <div class="sh-grid">
+    <div class="pd-card" onclick="openOv('product')"><div class="pd-thumb" style="background:linear-gradient(135deg,#e8f0fe,#c9dff0);display:flex;align-items:center;justify-content:center"><span style="font-size:44px">🎗</span><span class="hot">爆款</span></div><div class="pd-body"><h4>红旗渠水杯</h4><div class="price"><small>¥</small>59</div><div class="sales">已售2368</div></div></div>
+    <div class="pd-card" onclick="openOv('product')"><div class="pd-thumb" style="background:linear-gradient(135deg,#fef7ed,#fce4c8);display:flex;align-items:center;justify-content:center"><span style="font-size:44px">📖</span></div><div class="pd-body"><h4>修渠故事绘本</h4><div class="price"><small>¥</small>39</div><div class="sales">已售1205</div></div></div>
+    <div class="pd-card" onclick="openOv('product')"><div class="pd-thumb" style="background:linear-gradient(135deg,#fdf1f1,#f5d5d5);display:flex;align-items:center;justify-content:center"><span style="font-size:44px">🏅</span><span class="hot">新品</span></div><div class="pd-body"><h4>勋章收藏礼盒</h4><div class="price"><small>¥</small>128</div><div class="sales">已售856</div></div></div>
+    <div class="pd-card" onclick="openOv('product')"><div class="pd-thumb" style="background:linear-gradient(135deg,#f0f8f4,#c8e4d4);display:flex;align-items:center;justify-content:center"><span style="font-size:44px">👜</span></div><div class="pd-body"><h4>渠水蓝帆布包</h4><div class="price"><small>¥</small>45</div><div class="sales">已售632</div></div></div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="scr" id="s-profile">
+  <div class="pf-head">
+    <div class="pf-user"><div class="pf-avatar">客</div><div><div class="pf-name">红旗渠游客</div><div class="pf-id">ID: HQ20260527</div></div></div>
+    <div class="pf-stats">
+      <div class="pf-stat"><b>6</b><span>打卡点</span></div>
+      <div class="pf-stat"><b>3</b><span>勋章</span></div>
+      <div class="pf-stat"><b>260</b><span>积分</span></div>
+      <div class="pf-stat"><b>2</b><span>订单</span></div>
+    </div>
+  </div>
+  <div class="pf-menu">
+    <div class="mg">
+      <div class="mi" onclick="openOv('order')"><div class="mi-ico mi-r">单</div><span>我的订单</span><span class="arr">›</span></div>
+      <div class="mi"><div class="mi-ico mi-o">藏</div><span>我的收藏</span><span class="arr">›</span></div>
+      <div class="mi" onclick="openOv('checkin')"><div class="mi-ico mi-g">卡</div><span>我的打卡</span><span class="arr">›</span></div>
+    </div>
+    <div class="mg">
+      <div class="mi" onclick="openOv('study')"><div class="mi-ico mi-b">学</div><span>研学报告</span><span class="arr">›</span></div>
+      <div class="mi"><div class="mi-ico mi-p">章</div><span>我的勋章</span><span class="arr">›</span></div>
+      <div class="mi"><div class="mi-ico mi-y">分</div><span>积分商城</span><span class="arr">›</span></div>
+    </div>
+    <div class="mg">
+      <div class="mi" onclick="toggleElder()"><div class="mi-ico mi-g">长</div><span>长辈模式</span><span class="arr">›</span></div>
+      <div class="mi"><div class="mi-ico mi-b">客</div><span>客服中心</span><span class="arr">›</span></div>
+      <div class="mi"><div class="mi-ico mi-o">设</div><span>设置</span><span class="arr">›</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- Bottom tabs -->
+<div class="tabs">
+  <div class="tab on" onclick="tab(0)"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>首页</div>
+  <div class="tab" onclick="tab(1)"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>导览</div>
+  <div class="tab" onclick="tab(2)"><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>互动</div>
+  <div class="tab" onclick="tab(3)"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.01 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>文创</div>
+  <div class="tab" onclick="tab(4)"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>我的</div>
+</div>
+
+</div><!-- /phone-inner -->
+
+<div class="elder-float" onclick="toggleElder()">长辈模式</div>
+
+<!-- ====== OVERLAYS ====== -->
+
+<!-- AR -->
+<div class="overlay" id="ov-ar">
+  <div class="ov-head"><span class="back" onclick="closeOv('ar')">‹</span><span class="ov-title">AR实景导览</span><span class="ov-act">···</span></div>
+  <div class="ov-body">
+    <div class="ar-view">
+      <img src="1.png" alt="景点实景" id="arMainImg">
+      <div class="ar-scan-overlay">
+        <div class="ar-frame"><span class="scan-ico">◎</span>对准景点实景<small>自动识别中…</small></div>
+      </div>
+      <div class="ar-bar"><button class="ar-btn">拍照</button><button class="ar-btn">讲解</button><button class="ar-btn" onclick="openOv('checkin')">打卡</button></div>
+    </div>
+    <div class="ar-info">
+      <h3 id="arTitle">青年洞</h3>
+      <p class="ar-sub" id="arSub">红旗渠咽喉工程 · 国家重点文物保护单位</p>
+      <div class="ar-scenes" id="arScenes">
+        <div class="ar-sc on" onclick="arSc(this)"><div class="sc-thumb"><img src="4.png"></div><span class="sc-nm">开凿现场</span></div>
+        <div class="ar-sc" onclick="arSc(this)"><div class="sc-thumb"><img src="2.png"></div><span class="sc-nm">通水时刻</span></div>
+        <div class="ar-sc" onclick="arSc(this)"><div class="sc-thumb"><img src="1.png"></div><span class="sc-nm">今日景象</span></div>
+      </div>
+      <div class="ar-desc" id="arDesc">
+        青年洞是红旗渠总干渠的咽喉工程之一。1960年11月，为早日将漳河水引入林县，县委从15个公社抽调<em>300名优秀青年</em>组成突击队，继续凿穿太行山的岩壁。在物资极度匮乏的条件下，青年们凭借一锤一钎，历时<em>1年零5个月</em>，终于凿通了这个长616米的隧洞。
+      </div>
+      <div class="ar-play"><span class="play-ico">▶</span><span>播放语音讲解</span><div class="lang-tags"><span class="lang-tag">普通话</span><span class="lang-tag">English</span><span class="lang-tag">方言</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Game -->
+<div class="overlay" id="ov-game">
+  <div class="ov-head"><span class="back" onclick="closeOv('game')">‹</span><span class="ov-title">我是修渠人</span><span class="ov-act">规则</span></div>
+  <div class="ov-body">
+    <div class="gm-hero"><img src="4.png" alt="修渠"><div class="gm-hero-content"><span class="gh-ico">修</span><h2>我是修渠人</h2><p>选择角色，开始你的修渠之旅</p></div></div>
+    <div class="role-pick">
+      <h3>选择你的修渠角色</h3>
+      <div class="role-cd on" onclick="pickRole(this)"><div class="r-ico" style="background:#fdf1f1;color:#b71c1c">石</div><div class="r-info"><h4>石匠</h4><p>悬崖上凿石开渠，体验"凌空除险"</p></div><span class="r-chk">✓</span></div>
+      <div class="role-cd" onclick="pickRole(this)"><div class="r-ico" style="background:#fff7ed;color:#d97706">铁</div><div class="r-info"><h4>铁匠</h4><p>锻造修渠工具，一锤打出钢钎铁镐</p></div><span class="r-chk">✓</span></div>
+      <div class="role-cd" onclick="pickRole(this)"><div class="r-ico" style="background:#eff6ff;color:#2563eb">运</div><div class="r-info"><h4>运输员</h4><p>翻山越岭运送物资，保障前线供应</p></div><span class="r-chk">✓</span></div>
+    </div>
+    <button class="start-btn">开始修渠之旅</button>
+  </div>
+</div>
+
+<!-- Product -->
+<div class="overlay" id="ov-product">
+  <div class="ov-head"><span class="back" onclick="closeOv('product')">‹</span><span class="ov-title">商品详情</span><span class="ov-act">分享</span></div>
+  <div class="ov-body">
+    <div class="pd-gallery" style="background:linear-gradient(135deg,#e8f0fe,#c9dff0);display:flex;align-items:center;justify-content:center"><span style="font-size:72px">🎗</span><div class="pd-dots"><div class="pd-dot on"></div><div class="pd-dot"></div><div class="pd-dot"></div></div></div>
+    <div class="pd-info"><div class="pd-price"><small>¥</small>59<span class="pd-orig">¥89</span></div><div class="pd-nm">红旗渠水文化主题水杯</div><div class="pd-desc">以红旗渠水渠为灵感设计，杯身印有渠水蜿蜒图案，寓意"渠水长流、精神永传"。316不锈钢内胆，保温6小时，容量450ml。</div><div class="pd-tags"><span class="pd-tag">爆款推荐</span><span class="pd-tag">景区自提</span><span class="pd-tag">全国包邮</span></div></div>
+    <div class="pd-spec"><h4>颜色</h4><div class="pd-opts"><div class="pd-opt on" onclick="pdOpt(this)">渠水蓝</div><div class="pd-opt" onclick="pdOpt(this)">太行绿</div><div class="pd-opt" onclick="pdOpt(this)">红旗红</div></div></div>
+    <div class="pd-spec"><h4>配送方式</h4><div class="pd-opts"><div class="pd-opt on" onclick="pdOpt(this)">景区自提</div><div class="pd-opt" onclick="pdOpt(this)">快递到家</div></div></div>
+    <div style="height:56px"></div>
+    <div class="pd-foot"><button class="crt">加入购物车</button><button class="buy">立即购买</button></div>
+  </div>
+</div>
+
+<!-- Checkin -->
+<div class="overlay" id="ov-checkin">
+  <div class="ov-head"><span class="back" onclick="closeOv('checkin')">‹</span><span class="ov-title">打卡集章</span><span class="ov-act">规则</span></div>
+  <div class="ov-body">
+    <div class="ck-detail">
+      <div class="ck-card">
+        <div class="ck-img"><img src="1.png"><span class="ck-badge done">已打卡</span></div>
+        <div class="ck-body"><h4>青年洞</h4><p>红旗渠咽喉工程，300名青年历时1年5个月凿通616米隧洞。</p></div>
+      </div>
+      <div class="ck-card">
+        <div class="ck-img"><img src="2.png"><span class="ck-badge done">已打卡</span></div>
+        <div class="ck-body"><h4>分水闸</h4><p>红旗渠总干渠分水枢纽，三干渠从此分流润泽林州大地。</p></div>
+      </div>
+      <div class="ck-card">
+        <div class="ck-img"><img src="3.png"><span class="ck-badge">未打卡</span></div>
+        <div class="ck-body"><h4>络丝潭</h4><p>太行山间碧潭，渠水蜿蜒如丝络，景区内最佳摄影点之一。</p><button class="ck-btn">立即打卡</button></div>
+      </div>
+      <div class="ck-card">
+        <div class="ck-img"><img src="4.png"><span class="ck-badge">未打卡</span></div>
+        <div class="ck-body"><h4>虎口崖</h4><p>悬崖绝壁上的修渠险段，尽显修渠人的勇气与智慧。</p><button class="ck-btn">立即打卡</button></div>
+      </div>
+      <div class="ck-card">
+        <div class="ck-img"><img src="5.png"><span class="ck-badge">未打卡</span></div>
+        <div class="ck-body"><h4>神工铺</h4><p>修渠民工住宿与工坊遗址，感受艰苦岁月中的不屈精神。</p><button class="ck-btn">立即打卡</button></div>
+      </div>
+      <div class="ck-card">
+        <div class="ck-img"><img src="6.png"><span class="ck-badge">未打卡</span></div>
+        <div class="ck-body"><h4>红旗渠纪念馆</h4><p>全面展示红旗渠修建历史与精神内涵的综合性展馆。</p><button class="ck-btn">立即打卡</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wish -->
+<div class="overlay" id="ov-wish">
+  <div class="ov-head"><span class="back" onclick="closeOv('wish')">‹</span><span class="ov-title">红色心愿墙</span><span class="ov-act">我的</span></div>
+  <div class="ov-body">
+    <div class="wish-form">
+      <textarea class="wish-ta" placeholder="写下你对红旗渠的感想…"></textarea>
+      <button class="wish-submit">发布心愿</button>
+    </div>
+    <div class="wish-list-ov">
+      <div class="wi-ov"><div class="wi-top"><div class="wi-av">张</div><span class="wi-nm">张先生</span><span class="wi-tm">2小时前</span></div><p>红旗渠精神永远激励我前行！带着全家来参观，孩子特别受触动。</p><div class="wi-acts"><span class="liked">♥ 128</span><span>评论 12</span></div></div>
+      <div class="wi-ov"><div class="wi-top"><div class="wi-av">李</div><span class="wi-nm">李女士</span><span class="wi-tm">5小时前</span></div><p>带孩子来感受先辈的伟大，AR导览特别棒，历史场景还原很震撼。</p><div class="wi-acts"><span>♥ 96</span><span>评论 8</span></div></div>
+      <div class="wi-ov"><div class="wi-top"><div class="wi-av">王</div><span class="wi-nm">王同学</span><span class="wi-tm">昨天</span></div><p>研学之旅收获满满，完成了所有任务，拿到了修渠人证书！</p><div class="wi-acts"><span>♥ 73</span><span>评论 5</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Study -->
+<div class="overlay" id="ov-study">
+  <div class="ov-head"><span class="back" onclick="closeOv('study')">‹</span><span class="ov-title">研学任务</span><span class="ov-act">报告</span></div>
+  <div class="ov-body">
+    <div class="stu-hero"><h2>研学任务中心</h2><p>完成趣味任务，自动生成研学报告</p></div>
+    <div class="stu-tasks">
+      <div class="stu-task" onclick="openOv('game')"><div class="t-ico" style="background:#fdf1f1;color:#b71c1c">修</div><div class="t-info"><h4>体验"修渠人"</h4><p>选择角色完成修渠模拟体验</p></div><span class="t-status t-done">已完成</span></div>
+      <div class="stu-task" onclick="openOv('ar')"><div class="t-ico" style="background:#eff6ff;color:#2563eb">观</div><div class="t-info"><h4>AR实景学习</h4><p>用AR导览了解3个以上景点历史</p></div><span class="t-status t-prog">进行中</span></div>
+      <div class="stu-task"><div class="t-ico" style="background:#fff7ed;color:#d97706">答</div><div class="t-info"><h4>红旗渠知识问答</h4><p>回答10道红旗渠历史题目</p></div><span class="t-status t-new">未开始</span></div>
+      <div class="stu-task" onclick="openOv('checkin')"><div class="t-ico" style="background:#f0fdf4;color:#16a34a">章</div><div class="t-info"><h4>打卡5个景点</h4><p>实地打卡5个核心景点</p></div><span class="t-status t-prog">进行中</span></div>
+      <div class="stu-task"><div class="t-ico" style="background:#faf5ff;color:#7c3aed">写</div><div class="t-info"><h4>撰写研学感想</h4><p>写下不少于200字的研学心得</p></div><span class="t-status t-new">未开始</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Route -->
+<div class="overlay" id="ov-route">
+  <div class="ov-head"><span class="back" onclick="closeOv('route')">‹</span><span class="ov-title">路线推荐</span><span class="ov-act">地图</span></div>
+  <div class="ov-body">
+    <div class="rt-head"><h3>推荐游览路线</h3><p>根据时间和体力为您推荐</p></div>
+    <div class="rt-list">
+      <div class="rt-item" onclick="tab(1)"><h4>精华线路</h4><p>青年洞 → 分水闸 → 纪念馆</p><div class="rt-tags"><span class="rt-tag">经典必走</span><span class="rt-tag">约2小时</span></div><div class="rt-time">适合初次游览</div></div>
+      <div class="rt-item" onclick="tab(1)"><h4>深度线路</h4><p>青年洞 → 虎口崖 → 神工铺 → 分水闸 → 络丝潭 → 纪念馆</p><div class="rt-tags"><span class="rt-tag">全景体验</span><span class="rt-tag">约4小时</span></div><div class="rt-time">适合时间充裕的游客</div></div>
+      <div class="rt-item" onclick="tab(1)"><h4>亲子研学线路</h4><p>纪念馆 → 青年洞(AR) → 修渠人体验 → 打卡集章</p><div class="rt-tags"><span class="rt-tag">研学推荐</span><span class="rt-tag">约3小时</span></div><div class="rt-time">含互动体验，适合家庭</div></div>
+      <div class="rt-item" onclick="tab(1)"><h4>长辈轻松线路</h4><p>分水闸 → 纪念馆 → 络丝潭</p><div class="rt-tags"><span class="rt-tag">平缓路线</span><span class="rt-tag">约1.5小时</span></div><div class="rt-time">路途平缓，老少皆宜</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Order -->
+<div class="overlay" id="ov-order">
+  <div class="ov-head"><span class="back" onclick="closeOv('order')">‹</span><span class="ov-title">我的订单</span><span class="ov-act">全部</span></div>
+  <div class="ov-body">
+    <div class="ord-list">
+      <div class="ord-card"><div class="ord-hd"><span>2026-05-25</span><b>已发货</b></div><div class="ord-body"><div class="ord-thumb" style="background:linear-gradient(135deg,#e8f0fe,#c9dff0);display:flex;align-items:center;justify-content:center;font-size:28px">🎗</div><div class="ord-info"><h4>红旗渠水杯 x1</h4><p>颜色：渠水蓝</p><div class="ord-price">¥59</div></div></div></div>
+      <div class="ord-card"><div class="ord-hd"><span>2026-05-20</span><b style="color:#d97706">待自提</b></div><div class="ord-body"><div class="ord-thumb" style="background:linear-gradient(135deg,#fef7ed,#fce4c8);display:flex;align-items:center;justify-content:center;font-size:28px">📖</div><div class="ord-info"><h4>修渠故事绘本 x2</h4><p>景区南门自提点</p><div class="ord-price">¥78</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- VR Panorama Overlay -->
+<div class="overlay" id="ov-vr">
+  <div class="ov-head"><span class="back" onclick="closeOv('vr')">‹</span><span class="ov-title">渠首 · 720°全景</span><span class="ov-act" onclick="window.open('https://www.720yun.com/vr/aa7jO0eyum3')">浏览器打开</span></div>
+  <div class="ov-body">
+    <div class="vr-frame">
+      <span class="vr-label">浊漳河水引入红旗渠的起点 · 可拖拽旋转查看</span>
+      <iframe src="https://www.720yun.com/vr/aa7jO0eyum3" allowfullscreen></iframe>
+    </div>
+    <div class="ar-info">
+      <h3>红旗渠渠首</h3>
+      <p class="ar-sub">浊漳河水引入红旗渠的起点</p>
+      <div class="ar-desc">
+        渠首位于山西省平顺县石城镇侯壁断下，是红旗渠的<em>源头工程</em>。1960年2月，红旗渠工程在这里动工，通过在浊漳河上筑坝引水，将滔滔漳河水引入红旗渠总干渠，开启了<em>"引漳入林"</em>的伟大工程。渠首拦河坝长132米，高3.5米，至今仍巍然屹立。
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /phone -->
+
+<script>
+// === Screen switching ===
+var scrIds=['s-home','s-guide','s-interact','s-shop','s-profile'];
+function tab(i){
+  document.querySelectorAll('.tab').forEach(function(t,j){t.classList.toggle('on',j===i)});
+  scrIds.forEach(function(id,j){document.getElementById(id).classList.toggle('on',j===i)});
+  document.querySelector('.main').scrollTop=0;
+}
+
+// === Overlay ===
+function openOv(n){document.getElementById('ov-'+n).classList.add('on')}
+function closeOv(n){document.getElementById('ov-'+n).classList.remove('on')}
+
+// === VR Panorama ===
+function openVR(){openOv('vr')}
+
+// === Spot AR - dynamic content per scenic spot ===
+var spotData={
+  1:{name:'青年洞',sub:'红旗渠咽喉工程 · 国家重点文物保护单位',img:'1.png',desc:'青年洞是红旗渠总干渠的咽喉工程之一。1960年11月，为早日将漳河水引入林县，县委从15个公社抽调<em>300名优秀青年</em>组成突击队，继续凿穿太行山的岩壁。在物资极度匮乏的条件下，青年们凭借一锤一钎，历时<em>1年零5个月</em>，终于凿通了这个长616米的隧洞。'},
+  2:{name:'分水闸',sub:'红旗渠总干渠分水枢纽 · 三干渠从此分流',img:'2.png',desc:'分水闸是红旗渠的<em>分水枢纽工程</em>，位于林州市任村镇。总干渠在此分为三条干渠，分别灌溉林州不同区域。闸体设计精巧，利用地势高低实现<em>自流灌溉</em>，无需电力提水。站在闸前，可见渠水奔涌而出，三渠分流，场面壮观。'},
+  3:{name:'络丝潭',sub:'太行山间碧潭 · 渠水蜿蜒如丝络',img:'3.png',desc:'络丝潭是红旗渠沿线最秀美的<em>自然景观</em>，位于太行山腹地。碧绿的潭水在群山环抱中静静流淌，渠水从山间蜿蜒而下，远望如丝如络，因而得名。这里也是<em>最佳摄影点</em>之一，春夏之交，山花烂漫，潭水映照着太行山色。'},
+  4:{name:'虎口崖',sub:'悬崖绝壁上的修渠险段 · 尽显红旗渠精神',img:'4.png',desc:'虎口崖是红旗渠修建过程中<em>最危险的路段之一</em>。悬崖如虎口般张开，修渠民工需要在百余米高的绝壁上作业。当年民工们腰系绳索，悬空打钎凿岩，稍有不慎便坠入深渊。虎口崖见证了修渠人的<em>大无畏精神</em>，是红旗渠精神的象征。'},
+  5:{name:'神工铺',sub:'修渠民工遗址 · 艰苦岁月的见证',img:'5.png',desc:'神工铺是当年修渠民工的<em>住宿和工坊遗址</em>。简陋的石屋、土炕，诉说着那个物资极度匮乏的年代。民工们白天在悬崖峭壁上劳作，晚上挤在狭小的石屋里休息。这里的每一块石头都浸透着修渠人的汗水，是红旗渠<em>艰苦奋斗精神</em>的生动写照。'},
+  6:{name:'红旗渠纪念馆',sub:'红旗渠精神殿堂 · 全国爱国主义教育基地',img:'6.png',desc:'红旗渠纪念馆是全面展示红旗渠修建历史和精神的<em>综合性展馆</em>。馆内收藏了大量珍贵的历史照片、修渠工具、文献资料，通过现代化展陈手段，生动再现了上世纪60年代林县人民<em>"引漳入林"</em>的伟大壮举。'}
+};
+
+function openSpotAR(id){
+  var d=spotData[id];
+  if(!d)return;
+  document.getElementById('arTitle').textContent=d.name;
+  document.getElementById('arSub').textContent=d.sub;
+  document.getElementById('arMainImg').src=d.img;
+  document.getElementById('arDesc').innerHTML=d.desc;
+  var scenes=document.querySelectorAll('#arScenes .ar-sc');
+  if(scenes.length){
+    scenes.forEach(function(s){s.classList.remove('on')});
+    if(scenes[2])scenes[2].classList.add('on');
+  }
+  openOv('ar');
+}
+
+// === UI toggles ===
+function gTab(el){el.parentElement.querySelectorAll('.g-tab').forEach(function(t){t.classList.remove('on')});el.classList.add('on')}
+function shCat(el){el.parentElement.querySelectorAll('.sh-cat').forEach(function(t){t.classList.remove('on')});el.classList.add('on')}
+function pickRole(el){document.querySelectorAll('.role-cd').forEach(function(c){c.classList.remove('on')});el.classList.add('on')}
+function arSc(el){document.querySelectorAll('.ar-sc').forEach(function(c){c.classList.remove('on')});el.classList.add('on')}
+function pdOpt(el){var sibs=el.parentElement.querySelectorAll('.pd-opt');sibs.forEach(function(s){s.classList.remove('on')});el.classList.add('on')}
+function toggleElder(){
+  document.body.classList.toggle('elder');
+  document.querySelector('.elder-float').textContent=document.body.classList.contains('elder')?'标准模式':'长辈模式';
+}
+
+// === Canvas particle system - flowing mist over Taihang ===
+(function(){
+  var canvas=document.getElementById('heroCanvas');
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  var W,H,particles=[];
+  var PARTICLE_COUNT=65;
+  var mouseX=-100,mouseY=-100;
+
+  function resize(){
+    var hero=document.getElementById('heroBanner');
+    W=hero.offsetWidth;H=hero.offsetHeight;
+    canvas.width=W;canvas.height=H;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  function rand(min,max){return min+Math.random()*(max-min)}
+
+  // Create particles - simulating water mist and mountain fog
+  for(var i=0;i<PARTICLE_COUNT;i++){
+    var r=rand(.4,3.5);
+    particles.push({
+      x:rand(-20,W+20),
+      y:rand(H*.15,H*.85),
+      r:r,
+      baseR:r,
+      vx:rand(-.35,.15),  // bias leftward like mountain wind
+      vy:rand(-.2,.3),
+      opacity:rand(.08,.5),
+      baseOpacity:rand(.08,.45),
+      pulse:rand(0,Math.PI*2),
+      pulseSpeed:rand(.008,.03),
+      glow:r>2.2  // larger particles have a glow
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    for(var i=0;i<particles.length;i++){
+      var p=particles[i];
+      p.x+=p.vx;
+      p.y+=p.vy;
+      p.pulse+=p.pulseSpeed;
+
+      // Sinusoidal opacity breathing
+      var breathe=.08*Math.sin(p.pulse);
+      var alpha=Math.max(.02,Math.min(.65,p.baseOpacity+breathe));
+
+      // Wrap around edges
+      if(p.x<-30)p.x=W+30;
+      if(p.x>W+30)p.x=-30;
+      if(p.y<-30)p.y=H+30;
+      if(p.y>H+30)p.y=-30;
+
+      // Slight attraction toward mouse (subtle interactivity)
+      var dx=p.x-mouseX,dy=p.y-mouseY;
+      var dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<80&&dist>0){
+        p.x+=dx/dist*.12;
+        p.y+=dy/dist*.12;
+      }
+
+      // Draw main particle
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,252,245,'+alpha+')';
+      ctx.fill();
+
+      // Glow halo on bigger particles
+      if(p.glow){
+        var glowGrad=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3.5);
+        glowGrad.addColorStop(0,'rgba(255,245,225,'+(alpha*.4)+')');
+        glowGrad.addColorStop(1,'rgba(255,245,225,0)');
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r*3.5,0,Math.PI*2);
+        ctx.fillStyle=glowGrad;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // Subtle mouse tracking
+  document.addEventListener('mousemove',function(e){
+    var hero=document.getElementById('heroBanner');
+    var rect=hero.getBoundingClientRect();
+    mouseX=e.clientX-rect.left;
+    mouseY=e.clientY-rect.top;
+  });
+
+  draw();
+})();
+
+// === Hero parallax on scroll ===
+(function(){
+  var main=document.getElementById('mainScroll');
+  var heroImg=document.querySelector('.h-hero-img');
+  if(!main||!heroImg)return;
+
+  main.addEventListener('scroll',function(){
+    var scroll=main.scrollTop;
+    if(scroll<400){
+      var translate=scroll*.35;
+      var scale=1+scroll*.00015;
+      var brightness=.5+scroll*.0008;
+      heroImg.style.transform='translate3d(0,'+translate+'px,0) scale('+Math.min(scale,1.12)+')';
+      heroImg.style.filter='brightness('+Math.min(brightness,.72)+') saturate(1.15)';
+    }
+  },{passive:true});
+})();
+
+// === Scroll reveal with staggered delays ===
+(function(){
+  var main=document.getElementById('mainScroll');
+  if(!main)return;
+
+  function checkReveal(){
+    var els=main.querySelectorAll('.reveal');
+    var containerH=main.clientHeight;
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      var rect=el.getBoundingClientRect();
+      if(rect.top<containerH-25){
+        el.classList.add('visible');
+      }
+    }
+  }
+
+  main.addEventListener('scroll',checkReveal,{passive:true});
+  checkReveal();
+})();
+
+// === VR iframe fallback ===
+(function(){
+  var iframe=document.querySelector('.vr-frame iframe');
+  if(iframe){
+    iframe.onerror=function(){
+      iframe.style.display='none';
+      var fallback=document.createElement('div');
+      fallback.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1a1e;color:#fff;gap:12px';
+      fallback.innerHTML='<div style="font-size:40px">🏔️</div><p style="font-size:13px">点击下方按钮查看渠首720°全景</p><a href="https://www.720yun.com/vr/aa7jO0eyum3" target="_blank" style="background:#b71c1c;color:#fff;padding:8px 20px;border-radius:16px;font-size:12px;text-decoration:none">打开全景</a>';
+      iframe.parentElement.appendChild(fallback);
+    };
+  }
+})();
+</script>
+</body>
+</html>
